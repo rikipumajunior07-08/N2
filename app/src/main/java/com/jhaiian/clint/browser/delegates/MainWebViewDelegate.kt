@@ -156,7 +156,6 @@ internal fun MainActivity.createWebView(isIncognito: Boolean, profileId: String 
         PageScriptGuard.add(webView, loadJsAsset("color_picker.js"), setOf("*"))
         PageScriptGuard.add(webView, loadJsAsset("fullscreen_popup_guard.js"), setOf("*"))
         PageScriptGuard.add(webView, loadJsAsset("video_dimensions.js"), setOf("*"))
-        PageScriptGuard.add(webView, loadJsAsset("youtube_clean.js"), setOf("*"))
         PageScriptGuard.add(webView, loadJsAsset(MediaScanBridge.ASSET), setOf("*"))
     }
     return webView
@@ -454,23 +453,31 @@ internal fun MainActivity.syncDesktopModeForUrl(url: String): Boolean {
 }
 
 internal fun MainActivity.onDesktopPageStarted(url: String) {
-    if (DesktopMode.webHostOf(url) == null || desktopMode.releaseReload(url)) return
-    if (!syncDesktopModeForUrl(url)) return
+    if (DesktopMode.webHostOf(url) == null) return
+    val changed = !desktopMode.releaseReload(url) && syncDesktopModeForUrl(url)
+    val target = if (desktopMode.enabled) DesktopMode.siteVersionUrl(url, true) else url
+    if (!changed && target == url) return
     val wv = tabManager.activeTab?.webView ?: return
     val headers = buildDesktopHeaders()
     if (headers == null) {
         wv.reload()
         return
     }
-    desktopMode.holdReload(url)
-    wv.loadUrl(url, headers)
+    desktopMode.holdReload(target)
+    wv.loadUrl(target, headers)
 }
 
 internal fun MainActivity.toggleDesktopMode() {
     val tab = tabManager.activeTab
     desktopMode.toggle(tab?.webView?.url, tab?.isIncognito == true)
     applyDesktopModeToTabs()
-    reloadActiveTabWithHeaders()
+    val url = tab?.webView?.url
+    val target = url?.let { DesktopMode.siteVersionUrl(it, desktopMode.enabled) }
+    if (tab != null && target != null && target != url) {
+        tab.webView.loadUrl(target, buildRequestHeaders(target).orEmpty())
+    } else {
+        reloadActiveTabWithHeaders()
+    }
 }
 
 internal fun MainActivity.addUserScripts(tab: BrowserTab, bundle: UserScriptBundle? = UserScriptEngine.bundle(this)) {
