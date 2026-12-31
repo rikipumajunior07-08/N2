@@ -1,5 +1,4 @@
 (function() {
-    if (/(^|\.)youtube\.com$/.test(location.hostname)) return;
     try {
         Object.defineProperty(navigator, 'maxTouchPoints', {
             get: function() { return 0; },
@@ -26,6 +25,8 @@
     try { delete window.ontouchend; } catch(e) {}
     try { delete window.ontouchcancel; } catch(e) {}
     try { delete window.TouchEvent; } catch(e) {}
+
+    if (window.top !== window) return;
 
     try {
         Object.defineProperty(window, 'innerWidth', {
