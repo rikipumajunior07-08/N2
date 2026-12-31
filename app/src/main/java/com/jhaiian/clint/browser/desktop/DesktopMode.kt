@@ -46,7 +46,6 @@ internal class DesktopMode(private val choices: DesktopSiteChoices) {
 
     var forced: Boolean? = null
 
-    private var suspended = false
     private var lockedHost: String? = null
     private var pendingReload: String? = null
     private val incognitoOptOuts = mutableSetOf<String>()
@@ -54,31 +53,22 @@ internal class DesktopMode(private val choices: DesktopSiteChoices) {
     fun settleFor(url: String, incognito: Boolean): Boolean {
         val host = webHostOf(url) ?: return false
         val remembers = choices.remembersSites
-        val before = enabled
-        val wanted = enabled || suspended
         val domain = registeredDomain(host)
         val saved = remembers && !(incognito && domain in incognitoOptOuts) && choices.isSaved(host)
         val locked = lockedHost
         val enable = forced ?: when {
             saved -> true
-            !wanted -> false
+            !enabled -> false
             !remembers || locked == null || locked == CLINT_HOME_HOST -> true
             else -> registeredDomain(locked) == domain
         }
-        if (isYouTubeHost(host)) {
-            suspended = enable
-            enabled = false
-        } else {
-            suspended = false
-            lockedHost = if (enable) host else null
-            enabled = enable
-        }
-        return before != enabled
+        lockedHost = if (enable) host else null
+        if (enable == enabled) return false
+        enabled = enable
+        return true
     }
 
     fun toggle(url: String?, incognito: Boolean) {
-        if (url != null && webHostOf(url)?.let(::isYouTubeHost) == true) return
-        suspended = false
         enabled = !enabled
         pendingReload = null
         val onHome = isClintHomeUrl(url)
@@ -113,8 +103,18 @@ internal class DesktopMode(private val choices: DesktopSiteChoices) {
     }
 
     companion object {
-        private fun isYouTubeHost(host: String): Boolean =
-            host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtu.be"
+        fun siteVersionUrl(url: String, desktop: Boolean): String {
+            val uri = Uri.parse(url)
+            val from = if (desktop) "m.youtube.com" else "www.youtube.com"
+            if (uri.host != from) return url
+            val builder = uri.buildUpon()
+                .authority(if (desktop) "www.youtube.com" else "m.youtube.com")
+                .clearQuery()
+            uri.queryParameterNames.filter { it != "app" }.forEach { name ->
+                uri.getQueryParameters(name).forEach { builder.appendQueryParameter(name, it) }
+            }
+            return builder.appendQueryParameter("app", if (desktop) "desktop" else "m").build().toString()
+        }
 
         fun webHostOf(url: String): String? {
             if (!url.startsWith("http") || isClintHomeUrl(url)) return null
