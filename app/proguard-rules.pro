@@ -1,0 +1,13 @@
+-keep class com.jhaiian.clint.** { *; }
+-keepattributes SourceFile,LineNumberTable
+-keep class android.webkit.** { *; }
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn javax.annotation.**
+-keep class okhttp3.** { *; }
+-keep class okio.** { *; }
+-keep public class com.caverock.androidsvg.** { *; }
+-keep class com.google.flatbuffers.** { *; }
+-keep class org.libtorrent4j.** { *; }
+-dontwarn com.google.flatbuffers.**
+-dontwarn pl.droidsonroids.gif.**
