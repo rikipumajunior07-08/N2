@@ -144,6 +144,8 @@ import com.jhaiian.clint.userscripts.runUserScriptCommand
 import com.jhaiian.clint.userscripts.dismissUserScriptReview
 import com.jhaiian.clint.userscripts.onUserScriptInstalled
 
+private val MAX_TOOLBAR_TOP_GAP = 32.dp
+
 @Composable
 internal fun MainScreen(activity: MainActivity, state: MainUiState) {
     val density = LocalDensity.current
@@ -168,7 +170,8 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
     val effectiveStatusBarPx = if (hideStatusBar) {
         0
     } else {
-        rawStatusBarPx.takeIf { it > 0 } ?: state.cachedStatusBarInsetPx
+        val statusBarPx = rawStatusBarPx.takeIf { it > 0 } ?: state.cachedStatusBarInsetPx
+        minOf(statusBarPx, with(density) { MAX_TOOLBAR_TOP_GAP.roundToPx() })
     }
     val effectiveNavBarPx = if (hideSystemNavigation) 0 else state.navBarInsetPx
     val systemNavPx = if (hideSystemNavigation || state.isFullscreen) 0 else rawNavBarPx
