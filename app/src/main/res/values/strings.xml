@@ -3613,4 +3613,8 @@
     <string name="glass_saver_title">Save power</string>
     <string name="glass_saver_summary">Use a frosted tint instead of live blur in Battery Saver, with animations off, or on low-memory phones</string>
     <string name="glass_saver_active">Saving power right now, so glass uses a frosted tint.</string>
+    <string name="top_space_title">Jarak atas layar</string>
+    <string name="top_space_auto">Otomatis</string>
+    <string name="top_space_half">Dikurangi</string>
+    <string name="top_space_none">Rapat</string>
 </resources>
