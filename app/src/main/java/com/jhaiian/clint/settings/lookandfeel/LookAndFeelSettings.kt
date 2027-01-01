@@ -100,6 +100,7 @@ object LookAndFeelSettings {
         )
     )
     val HIDE_STATUS_BAR = SettingSpec(R.string.hide_status_bar, Icons.Filled.Fullscreen, R.string.hide_status_bar_summary)
+    val TOP_SPACE = SettingSpec(R.string.top_space_title, Icons.Filled.Fullscreen, R.string.top_space_auto)
     val HIDE_SYSTEM_NAVIGATION = SettingSpec(R.string.hide_system_navigation, Icons.Filled.Fullscreen, R.string.hide_system_navigation_summary)
     val EXIT_CONFIRMATION = SettingSpec(
         R.string.exit_confirmation_title, Icons.Filled.Close,
@@ -124,7 +125,7 @@ object LookAndFeelSettings {
     )
     val TABS = SettingsGroupSpec(R.string.pref_category_tabs, TAB_STRIP, TAB_STRIP_POSITION, TAB_GROUPS, TAB_GROUP_BAR_POSITION)
     val MENU = SettingsGroupSpec(R.string.menu, MENU_STYLE, MENU_REMEMBER_SCROLL, MENU_CUSTOMIZATION, HOLD_MENU)
-    val FULLSCREEN = SettingsGroupSpec(R.string.pref_category_fullscreen, HIDE_STATUS_BAR, HIDE_SYSTEM_NAVIGATION)
+    val FULLSCREEN = SettingsGroupSpec(R.string.pref_category_fullscreen, HIDE_STATUS_BAR, HIDE_SYSTEM_NAVIGATION, TOP_SPACE)
     val NAVIGATION = SettingsGroupSpec(
         R.string.pref_category_navigation,
         EXIT_CONFIRMATION, BACK_CLOSE_TAB, BACK_RETURN_HOME, POPUP_ALERT_STYLE, POPUP_QUIVER_GUARD_FIRST

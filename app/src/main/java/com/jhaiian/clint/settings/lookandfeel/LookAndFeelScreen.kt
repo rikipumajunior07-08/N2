@@ -1,5 +1,10 @@
 package com.jhaiian.clint.settings.lookandfeel
 
+import androidx.preference.PreferenceManager
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import com.jhaiian.clint.ui.theme.SurfaceIntensity
 import com.jhaiian.clint.ui.ClintSwitch
 import androidx.compose.runtime.Composable
@@ -244,6 +249,18 @@ fun LookAndFeelScreen(
                 LookAndFeelSettings.HIDE_SYSTEM_NAVIGATION,
                 onClick = onHideSystemNavigationRowClicked,
                 trailing = { ClintSwitch(checked = state.hideSystemNavigation) }
+            )
+            RowDivider(colors.divider)
+            val context = LocalContext.current
+            val prefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
+            var topSpace by remember { mutableIntStateOf(prefs.getInt("top_space", 0)) }
+            SettingsRow(
+                LookAndFeelSettings.TOP_SPACE,
+                onClick = {
+                    topSpace = (topSpace + 1) % 3
+                    prefs.edit().putInt("top_space", topSpace).apply()
+                },
+                summary = stringResource(listOf(R.string.top_space_auto, R.string.top_space_half, R.string.top_space_none)[topSpace.coerceIn(0, 2)])
             )
         }
 
