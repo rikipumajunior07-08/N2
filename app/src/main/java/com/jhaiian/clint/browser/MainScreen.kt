@@ -1,4 +1,9 @@
 package com.jhaiian.clint.browser
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.shape.CircleShape
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.runtime.mutableIntStateOf
 import com.jhaiian.clint.browser.dialogs.SavePageDialog
 import com.jhaiian.clint.browser.home.ClintHomeScreen
 import com.jhaiian.clint.browser.home.rememberHomeGlass
@@ -144,8 +149,6 @@ import com.jhaiian.clint.userscripts.runUserScriptCommand
 import com.jhaiian.clint.userscripts.dismissUserScriptReview
 import com.jhaiian.clint.userscripts.onUserScriptInstalled
 
-private val MAX_TOOLBAR_TOP_GAP = 32.dp
-
 @Composable
 internal fun MainScreen(activity: MainActivity, state: MainUiState) {
     val density = LocalDensity.current
@@ -167,11 +170,13 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
         state.imeInsetPx = if (state.find.open && !state.searchOverlayOpen) rawImePx else 0
         activity.updateMainContentInsets()
     }
+    var rootTopPx by remember { mutableIntStateOf(0) }
     val effectiveStatusBarPx = if (hideStatusBar) {
         0
     } else {
         val statusBarPx = rawStatusBarPx.takeIf { it > 0 } ?: state.cachedStatusBarInsetPx
-        minOf(statusBarPx, with(density) { MAX_TOOLBAR_TOP_GAP.roundToPx() })
+        val factor = when (state.topSpace) { 1 -> 0.5f; 2 -> 0f; else -> 1f }
+        ((statusBarPx - rootTopPx).coerceAtLeast(0) * factor).roundToInt()
     }
     val effectiveNavBarPx = if (hideSystemNavigation) 0 else state.navBarInsetPx
     val systemNavPx = if (hideSystemNavigation || state.isFullscreen) 0 else rawNavBarPx
@@ -198,7 +203,10 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
     val chromeGlass = if (overHome) homeGlass.backdrops else pageGlass
     val screenGlass = if (overHome) homeGlass.behindPage else pageGlass
     RegisterGlassOverlay(chromeGlass)
-    Box(modifier = Modifier.fillMaxSize().background(if (framelessThemeColor != null) Color(framelessThemeColor) else colors.surface)) {
+    LaunchedEffect(showsHome) {
+        if (showsHome) activity.showBars(animated = false)
+    }
+    Box(modifier = Modifier.fillMaxSize().onGloballyPositioned { rootTopPx = it.positionOnScreen().y.roundToInt().coerceAtLeast(0) }.background(if (framelessThemeColor != null) Color(framelessThemeColor) else colors.surface)) {
 
         AndroidView(
             factory = { activity.swipeRefreshView },
@@ -220,6 +228,15 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
                     bottom = with(density) { state.contentPaddingBottomPx.toDp() }
                 ),
                 modifier = Modifier.fillMaxSize()
+            )
+        }
+
+        if (activity.desktopMode.enabled && !showsHome && !state.isFullscreen && !state.searchOverlayOpen && !tabSwitcherOpen) {
+            DesktopZoomButtons(
+                onZoomOut = { activity.tabManager.activeTab?.webView?.zoomOut() },
+                onZoomIn = { activity.tabManager.activeTab?.webView?.zoomIn() },
+                modifier = Modifier.align(Alignment.BottomStart)
+                    .padding(start = 12.dp, bottom = with(density) { state.contentPaddingBottomPx.toDp() } + 12.dp)
             )
         }
 
@@ -471,6 +488,15 @@ internal fun MainScreen(activity: MainActivity, state: MainUiState) {
         if (LocalGlassStyle.current == null) StatusBarStrip(state, effectiveStatusBarPx, glass = null)
 
         ShortcutSplashOverlay(activity, state.shortcutSplash) { state.shortcutSplash = null }
+    }
+}
+
+@Composable
+private fun DesktopZoomButtons(onZoomOut: () -> Unit, onZoomIn: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = LocalClintColors.current
+    Row(modifier = modifier.background(colors.surface, CircleShape)) {
+        TextButton(onClick = onZoomOut) { Text("\u2212", color = colors.onSurface, fontSize = 22.sp) }
+        TextButton(onClick = onZoomIn) { Text("+", color = colors.onSurface, fontSize = 22.sp) }
     }
 }
 

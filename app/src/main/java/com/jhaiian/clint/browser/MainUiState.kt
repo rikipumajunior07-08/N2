@@ -117,6 +117,7 @@ internal class MainUiState(private val desktopMode: DesktopMode) {
     var topBarFullHeightPx by mutableIntStateOf(0)
     var bottomBarFullHeightPx by mutableIntStateOf(0)
     var statusBarInsetPx by mutableIntStateOf(0)
+    var topSpace by mutableIntStateOf(0)
     var cachedStatusBarInsetPx by mutableIntStateOf(0)
     var navBarInsetPx by mutableIntStateOf(0)
     var systemNavInsetPx by mutableIntStateOf(0)

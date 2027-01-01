@@ -294,6 +294,7 @@ open class MainActivity : ClintActivity(), OverlayHostActivity, SnackbarHostActi
             BackgroundPlayback.PREF_ENABLED -> applyBackgroundPlaybackSetting()
             in DataSaverMode.PAGE_KEYS -> applyDataSaverSettings()
             ToolbarPrefs.SCROLL_HIDE_MODE.key, ToolbarPrefs.ADDRESS_BAR_POSITION.key -> showBars(animated = false)
+            "top_space" -> uiState.topSpace = prefs.getInt("top_space", 0)
         }
         if (ToolbarCustomizationStore.isLayoutKey(key)) updateToolbarLayout()
     }
@@ -302,11 +303,6 @@ open class MainActivity : ClintActivity(), OverlayHostActivity, SnackbarHostActi
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-            window.attributes = window.attributes.apply {
-                layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-            }
-        }
 
         webContainer = FrameLayout(this)
         swipeRefreshView = ClintSwipeRefreshLayout(this).apply {
@@ -334,6 +330,7 @@ open class MainActivity : ClintActivity(), OverlayHostActivity, SnackbarHostActi
         updateHomeButtonState()
         updateStripUrlSchemeState()
         uiState.toolbarLayout = ToolbarCustomizationStore.read(prefs)
+        uiState.topSpace = prefs.getInt("top_space", 0)
         updateTabBarPositions()
         setupTranslations()
         tabManager.framelessShortcutIds = ShortcutStore.framelessIds(this)
