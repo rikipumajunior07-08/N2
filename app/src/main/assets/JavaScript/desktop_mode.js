@@ -98,14 +98,16 @@
         });
     })();
 
+    var vp = 'width=1280,user-scalable=yes,minimum-scale=0.1,maximum-scale=5';
     var fixVp = function() {
-        var m = document.querySelector('meta[name="viewport"]');
-        if (m) {
-            m.content = 'width=1280';
-        } else if (document.head) {
+        var all = document.querySelectorAll('meta[name="viewport"]');
+        for (var i = 0; i < all.length; i++) {
+            if (all[i].getAttribute('content') !== vp) all[i].setAttribute('content', vp);
+        }
+        if (!all.length && document.head) {
             var n = document.createElement('meta');
             n.name = 'viewport';
-            n.content = 'width=1280';
+            n.content = vp;
             document.head.insertBefore(n, document.head.firstChild);
         }
     };
